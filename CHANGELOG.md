@@ -6,6 +6,8 @@ changed is in their changelogs.
 
 ## 2026-12-13
 
+- The Makefile keeps the schema dependency of `kcl.mod` in step with `kplan.yaml` (`make version`,
+  `make release`) and `make check` fails if they differ, from the engine's `Makefile.module`.
 - The workflow `publish.yml` publishes a version tag to `ghcr.io/<owner>/<name>` after
   `make check`, with kcl and kplan from the cmp image, as deployments use them.
 - The Makefile needs kplan 0.12.0, the renamed kplan-cli (`KPLAN_CLI` defaults to `kplan`).
