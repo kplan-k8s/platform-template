@@ -1,0 +1,23 @@
+apiVersion: kplan.io/v1alpha2
+kind: KPlanPlatform
+# the platform's version, as in kcl.mod
+version: 0.1.19
+spec:
+  # Toolchains: an engine with the settings written for it. kplan resolve chooses, for a
+  # package, the toolchain with the newest engine whose schema renders the package's schema
+  # version, and records it in the lock file. A second toolchain is needed only after a schema
+  # release that breaks compatibility, while packages written for the older schema are in use.
+  toolchains:
+    - # the engine rendering the applications
+      engine: { type: oci, url: ghcr.io/kplan-k8s/engine, version: 0.1.25 }
+      # the schema version the settings are written for
+      schema:
+        version: 0.1.17
+      # the settings module: prod.k here
+      path: .
+      # custom resource handlers (docs/handlers.md), e.g.
+      # handlers:
+      #   monitoring: { type: oci, url: registry.example.com/kplan/handlers/monitoring, version: 0.1.0 }
+      # KCL modules inside the platform the settings import, e.g. shared by several toolchains:
+      # dependencies:
+      #   shared: { url: shared }

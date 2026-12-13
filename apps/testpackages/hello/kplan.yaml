@@ -1,0 +1,7 @@
+apiVersion: kplan.io/v1alpha1
+kind: KPlanPackage
+name: hello
+version: 0.4
+spec:
+  schema:
+    version: 0.1.17

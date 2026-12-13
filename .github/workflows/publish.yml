@@ -1,0 +1,45 @@
+name: publish
+
+# A version tag (make release: the version of kplan.yaml and kcl.mod, e.g. 0.1.19) publishes the
+# platform as ghcr.io/<owner>/<name in kcl.mod>:<version>, after make check (which renders the test
+# instances with the engine and schema the platform names, from their registries).
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag is the version of kplan.yaml and kcl.mod
+        run: |
+          v=$(sed -n 's/^version: *//p' kplan.yaml)
+          m=$(sed -n 's/^version *= *"\(.*\)"/\1/p' kcl.mod)
+          [ "$v" = "$GITHUB_REF_NAME" ] && [ "$m" = "$GITHUB_REF_NAME" ] ||
+            { echo "tag $GITHUB_REF_NAME: kplan.yaml has $v, kcl.mod $m"; exit 1; }
+
+      # kcl and kplan from the image of the Argo CD plugin, the versions a deployment uses
+      - name: Install kcl and kplan
+        env:
+          IMAGE: ${{ vars.KPLAN_CMP_IMAGE || 'ghcr.io/kplan-k8s/cmp:0.12.2' }}
+        run: |
+          id=$(docker create "$IMAGE")
+          sudo docker cp "$id:/usr/local/bin/kcl" /usr/local/bin/kcl
+          sudo docker cp "$id:/usr/local/bin/kplan" /usr/local/bin/kplan
+          docker rm "$id" >/dev/null
+
+      - name: Check and build
+        run: make check build
+
+      - name: Push
+        env:
+          PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$PASSWORD" | kcl registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          make push CUSTOM_OCI="ghcr.io/${GITHUB_REPOSITORY_OWNER}"

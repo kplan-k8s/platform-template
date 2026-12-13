@@ -1,0 +1,8 @@
+# A test instance: the package hello from testpackages/ (replace it with the packages your
+# applications use, from their registries, e.g.
+# package: { type: oci, url: registry.example.com/packages/messaging/mosquitto, version: 2.0.22 }).
+# `kplan run apps/hello` renders it; no lock file needed.
+apiVersion: kplan.io/v1alpha1
+kind: KPlan
+spec:
+  package: { type: path, url: ../testpackages/hello }
