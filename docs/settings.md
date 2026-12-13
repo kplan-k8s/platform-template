@@ -2,7 +2,7 @@
 
 A platform is described by one `schema.PlatformSettings` value per cluster or environment;
 [`prod.k`](../prod.k) is a complete example. Packages never reference these values directly: the
-engine applies them. The [schema reference](https://github.com/kplan-k8s/schema/blob/0.1.17/docs/reference.md)
+engine applies them. The [schema reference](https://github.com/kplan-k8s/schema/blob/0.1.18/docs/reference.md)
 lists every field with its type.
 
 <!-- snippet: prod.k -->

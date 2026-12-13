@@ -1,0 +1,9 @@
+[dependencies]
+  [dependencies.schema]
+    name = "schema"
+    full_name = "schema_0.1.18"
+    version = "0.1.18"
+    sum = "gdxCvBeSApKLc+CWR5i13Wwzd0yr7m/xWLXz2gprxRA="
+    reg = "ghcr.io"
+    repo = "kplan-k8s/schema"
+    oci_tag = "0.1.18"

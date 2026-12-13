@@ -24,7 +24,7 @@ List the handlers in a toolchain of `kplan.yaml`, with sources like the engine (
 spec:
   toolchains:
     - engine: { type: oci, url: ghcr.io/kplan-k8s/engine, version: 0.1.25 }
-      schema: { version: 0.1.17 }
+      schema: { version: 0.1.18 }
       path: .
       handlers:
         monitoring: { type: oci, url: registry.example.com/kplan/handlers/monitoring, version: 0.1.0 }
