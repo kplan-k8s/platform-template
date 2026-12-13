@@ -1,7 +1,7 @@
 apiVersion: kplan.io/v1alpha2
 kind: KPlanPlatform
 # the platform's version, as in kcl.mod
-version: 0.1.19
+version: 0.1.20
 spec:
   # Toolchains: an engine with the settings written for it. kplan resolve chooses, for a
   # package, the toolchain with the newest engine whose schema renders the package's schema
