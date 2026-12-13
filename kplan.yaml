@@ -12,7 +12,7 @@ spec:
       engine: { type: oci, url: ghcr.io/kplan-k8s/engine, version: 0.1.25 }
       # the schema version the settings are written for
       schema:
-        version: 0.1.17
+        version: 0.1.18
       # the settings module: prod.k here
       path: .
       # custom resource handlers (docs/handlers.md), e.g.
