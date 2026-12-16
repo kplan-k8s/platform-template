@@ -1,8 +1,26 @@
 # Changelog
 
 Decisions about the reference platform, with their reasons; newest first. Versions are those of
-`kplan.yaml` and `kcl.mod`. Each version follows the schema and engine it names; what those
-changed is in their changelogs.
+the platforms' `kplan.yaml` (before 0.2.0: of `kplan.yaml` and `kcl.mod`). Each version follows the
+schema and engine it names; what those changed is in their changelogs.
+
+## 2026-12-16
+
+- Platforms from layered directories (engine `docs/concepts/platform-layers.md`): the root's
+  `kplan.yaml` is a base (toolchains, no version), `reference/` the platform, published as
+  `ghcr.io/kplan-k8s/platforms/reference` from 0.2.0. One repository can hold the platforms of
+  several clusters, each with its own version and engine where needed, without copying shared
+  settings; a cluster that must stay on an older engine sets its own `toolchains` and drops them
+  again later, without a repository of its own.
+- Instances `import platform` and use `platform.settings`: the settings file's name no longer
+  matters, so the same `main.k` works on every cluster. The settings are `reference/settings.k`.
+- The Makefile is the platform's own, no longer the engine's `Makefile.module`: `check`, `build`,
+  `push`, `version` and `release` work per platform (`P=<name>`), tags are `<name>/<version>`,
+  `changed` and `check-changed` follow changes through the bases (`kplan platform affected`).
+  It needs kplan 0.13.0. `make push` pushes with `kplan push`, with the Docker config's
+  credentials, as kplan fetches.
+- Test instances are per platform, `apps/<platform>/<instance>/`.
+- The workflow publishes a tag `<name>/<version>`, and can be started by hand with an existing tag.
 
 ## 2026-12-13
 

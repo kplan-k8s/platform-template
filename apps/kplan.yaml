@@ -1,6 +1,0 @@
-# The platform of all test instances below, from this checkout: a base, not resolved on its own.
-# `make check` renders every apps/*/main.k with kplan run.
-apiVersion: kplan.io/v1alpha1
-kind: KPlan
-spec:
-  platform: { type: path, url: .. }

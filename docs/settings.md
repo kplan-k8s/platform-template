@@ -1,11 +1,11 @@
 # Platform settings
 
-A platform is described by one `schema.PlatformSettings` value per cluster or environment;
-[`prod.k`](../prod.k) is a complete example. Packages never reference these values directly: the
+A platform is described by one `schema.PlatformSettings` value, `settings`, per cluster or
+environment; [`reference/settings.k`](../reference/settings.k) is a complete example. Packages never reference these values directly: the
 engine applies them. The [schema reference](https://github.com/kplan-k8s/schema/blob/0.1.18/docs/reference.md)
 lists every field with its type.
 
-<!-- snippet: prod.k -->
+<!-- snippet: reference/settings.k -->
 ```kcl
     networking = {
         ingress = {
@@ -53,15 +53,35 @@ collector.
 
 ## Several platforms
 
-Keep one file per platform, e.g. `prod.k` and `test.k`, and let instances import the one they
-target (`import platform.test`). Shared values can be factored out with KCL merging:
+Keep one directory per platform, e.g. one per cluster, below the base in the repository's root
+([design](https://github.com/kplan-k8s/engine/blob/main/docs/concepts/platform-layers.md)):
 
-```kcl
-import schema
-
-_base = { timezone = "Europe/Zurich", vendorLabel = "example.com", ... }
-settings = schema.PlatformSettings { **_base, stage = "eval", defaultNamespace = "apps-test", ... }
+```text
+kplan.yaml          the base: toolchains of all platforms, no version
+base.k              shared values, e.g. _base
+prod/kplan.yaml     platform prod: its version
+prod/settings.k     settings = schema.PlatformSettings { **_base, ... }
+lab/kplan.yaml      platform lab: its version and toolchains of its own, e.g. an older engine
+lab/settings.k
 ```
+
+- **Merging:** `kplan platform build` merges a platform with its bases: their `*.k` files and
+  subdirectories (not `apps/`, `build/`, `docs/`, hidden ones or those with a file
+  `DO_NOT_PUBLISH`), a platform's file replacing a base's of the same name; and their
+  `kplan.yaml`, a platform's values replacing the base's, `toolchains` as a whole.
+- **One package:** all `.k` files of the merged directory are one KCL package. Instances `import
+  platform` and use `platform.settings` on every cluster, whatever the files are named; a name
+  may be defined only once across them.
+- **Shared values** live in the base, e.g. `_base` in `base.k`:
+
+  ```kcl
+  _base = { timezone = "Europe/Zurich", vendorLabel = "example.com", ... }
+  ```
+
+- **Bases can nest,** e.g. `eu/kplan.yaml` (no version) for the platforms in `eu/`.
+- **Each platform** is published on its own, as `<registry>/platforms/<name>`, with its own
+  version and tags `<name>/<version>`; `make changed BASE=<ref>` lists the platforms a change
+  of a base touches.
 
 ## Prerequisites in the cluster
 

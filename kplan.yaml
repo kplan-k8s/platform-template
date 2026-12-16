@@ -1,7 +1,9 @@
+# The base of the platforms below (reference/): no version of its own, not published itself.
+# A platform is a directory with a kplan.yaml that has a version; `kplan platform build` merges
+# it with this base. A platform's kplan.yaml may set any value of spec, e.g. toolchains of its
+# own (an older engine for one cluster); it then replaces the base's as a whole.
 apiVersion: kplan.io/v1alpha2
 kind: KPlanPlatform
-# the platform's version, as in kcl.mod
-version: 0.1.20
 spec:
   # Toolchains: an engine with the settings written for it. kplan resolve chooses, for a
   # package, the toolchain with the newest engine whose schema renders the package's schema
@@ -13,7 +15,7 @@ spec:
       # the schema version the settings are written for
       schema:
         version: 0.1.18
-      # the settings module: prod.k here
+      # the settings module: the platform's directory, merged with this one (settings.k)
       path: .
       # custom resource handlers (docs/handlers.md), e.g.
       # handlers:

@@ -2,11 +2,11 @@
 build/
 # written next to each instance's spec: kplan run (kcl.mod), kcl (kcl.mod.lock); not
 # committed, as they depend on the machine. apps/testpackages/kcl.mod is committed.
-apps/*/kcl.mod
+apps/*/*/kcl.mod
 !apps/testpackages/kcl.mod
 apps/**/kcl.mod.lock
 # written by kplan prepare --platform (handlers.k), and by older versions (crs/)
-/handlers.k
+handlers.k
 apps/**/crs/
 .claude/
 .*.swp

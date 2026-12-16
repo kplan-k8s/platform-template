@@ -1,0 +1,5 @@
+# The platform "reference" (its directory's name; `name: <name>` sets another): published as
+# <registry>/platforms/reference. Everything else comes from the base above (../kplan.yaml).
+apiVersion: kplan.io/v1alpha2
+kind: KPlanPlatform
+version: 0.2.0

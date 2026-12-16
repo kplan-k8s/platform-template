@@ -64,7 +64,7 @@ it. For `make check` (which lints the settings) and your editor, write it into t
 with a lock file of a test instance (not committed):
 
 ```sh
-kplan resolve apps/hello/kplan.yaml --platform .   # the spec of any test instance
+kplan resolve apps/reference/hello/kplan.yaml --platform reference   # a test instance of the platform
 ```
 
 Packages use the handlers' schemas from the generated module `crs`; rendering fails if a package

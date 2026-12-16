@@ -1,11 +1,19 @@
 name: publish
+run-name: "publish ${{ inputs.tag || github.ref_name }}"
 
-# A version tag (make release: the version of kplan.yaml and kcl.mod, e.g. 0.1.19) publishes the
-# platform as ghcr.io/<owner>/<name in kcl.mod>:<version>, after make check (which renders the test
-# instances with the engine and schema the platform names, from their registries).
+# A release tag <name>/<version> (make release P=<name>) publishes that platform, merged with its
+# bases, as ghcr.io/<owner>/platforms/<name>:<version>, after checking it (make check P=<name>:
+# lint, and its test instances rendered with the engine and schema it names, from their
+# registries). Started by hand with an existing tag, it publishes that release again, e.g. one
+# tagged while the workflow was off.
 on:
   push:
-    tags: ['[0-9]+.[0-9]+.[0-9]+']
+    tags: ['*/*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish: <name>/<version>, e.g. reference/0.2.0"
+        required: true
 
 permissions:
   contents: read
@@ -14,32 +22,38 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Tag is the version of kplan.yaml and kcl.mod
-        run: |
-          v=$(sed -n 's/^version: *//p' kplan.yaml)
-          m=$(sed -n 's/^version *= *"\(.*\)"/\1/p' kcl.mod)
-          [ "$v" = "$GITHUB_REF_NAME" ] && [ "$m" = "$GITHUB_REF_NAME" ] ||
-            { echo "tag $GITHUB_REF_NAME: kplan.yaml has $v, kcl.mod $m"; exit 1; }
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
 
       # kcl and kplan from the image of the Argo CD plugin, the versions a deployment uses
       - name: Install kcl and kplan
         env:
-          IMAGE: ${{ vars.KPLAN_CMP_IMAGE || 'ghcr.io/kplan-k8s/cmp:0.12.2' }}
+          IMAGE: ${{ vars.KPLAN_CMP_IMAGE || 'ghcr.io/kplan-k8s/cmp:0.13.0' }}
         run: |
           id=$(docker create "$IMAGE")
           sudo docker cp "$id:/usr/local/bin/kcl" /usr/local/bin/kcl
           sudo docker cp "$id:/usr/local/bin/kplan" /usr/local/bin/kplan
           docker rm "$id" >/dev/null
 
-      - name: Check and build
-        run: make check build
+      - name: Tag is a platform's version
+        run: |
+          name=${TAG%/*} v=${TAG##*/}
+          kplan platform list | grep -qx "$name $v .*" ||
+            { echo "tag $TAG: no platform $name with version $v"; kplan platform list; exit 1; }
+          echo "PLATFORM=$name" >> "$GITHUB_ENV"
 
-      - name: Push
+      - name: Check
+        run: make check P="$PLATFORM"
+
+      - name: Publish
         env:
           PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "$PASSWORD" | kcl registry login ghcr.io -u "${{ github.actor }}" --password-stdin
-          make push CUSTOM_OCI="ghcr.io/${GITHUB_REPOSITORY_OWNER}"
+          # kplan push reads the Docker config file
+          mkdir -p "$HOME/.docker"
+          printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$(printf '%s:%s' "${{ github.actor }}" "$PASSWORD" | base64 -w0)" > "$HOME/.docker/config.json"
+          make publish P="$PLATFORM" REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER}/platforms"

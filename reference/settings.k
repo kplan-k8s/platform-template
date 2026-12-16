@@ -1,6 +1,7 @@
-# Settings of the platform "prod": one schema.PlatformSettings value per cluster or environment.
-# Replace the example.com values with your platform's; docs/settings.md explains each setting.
-# Instances import it as `platform.prod` and pass `prod.settings` to their package.
+# Settings of the platform "reference": one platform per cluster or environment, each in a
+# directory of its own (prod/, lab/, ...) with its settings.k. Replace the example.com values with
+# your platform's; docs/settings.md explains each setting. Instances `import platform` and pass
+# `platform.settings` to their package; the file's name does not matter.
 import schema
 
 settings = schema.PlatformSettings {

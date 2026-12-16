@@ -1,0 +1,7 @@
+# The platform of the test instances below, from this checkout: reference/, merged with its base.
+# A base for the specs below, not resolved on its own. `make check` renders every
+# apps/<platform>/<instance>/main.k with kplan run.
+apiVersion: kplan.io/v1alpha1
+kind: KPlan
+spec:
+  platform: { type: path, url: ../../reference }
